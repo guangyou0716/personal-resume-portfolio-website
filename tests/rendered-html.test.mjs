@@ -129,7 +129,7 @@ test("homepage keeps curated projects and resume stays focused when GitHub is un
       assert.equal(response.status, 200);
       const html = await response.text();
       if (pathname === "/") {
-        for (const slug of ["giliran", "biliksewa", "kadkerja", "myinvois-recon", "codex-board", "personal-resume-portfolio-website", "codex-workflow-toolkit"]) {
+        for (const slug of ["giliran", "biliksewa", "kadkerja", "tuisyen", "myinvois-recon", "codex-board", "personal-resume-portfolio-website", "codex-workflow-toolkit"]) {
           assert.match(html, new RegExp(`href="(?:https://gy-portfolio\\.guangyou1386\\.chatgpt\\.site)?/projects/${slug}"`));
         }
       } else if (pathname === "/resume") {
@@ -575,6 +575,24 @@ test("kadkerja follows biliksewa and links its source and browser demo", async (
   assert.match(html, /href="https:\/\/kadkerja-demo\.guangyou\.workers\.dev"/);
   assert.match(html, /Browser demo/);
   assert.match(html, /browser-only build/);
+  assert.doesNotMatch(html, /Engineering decisions (?:&amp;|&) evidence/);
+});
+
+test("tuisyen follows kadkerja and links its source and browser demo", async () => {
+  const home = await (await render("/")).text();
+  const kadkerjaIdx = home.indexOf("/projects/kadkerja");
+  const tuisyenIdx = home.indexOf("/projects/tuisyen");
+  const reconIdx = home.indexOf("/projects/myinvois-recon");
+  assert.ok(kadkerjaIdx !== -1 && kadkerjaIdx < tuisyenIdx && tuisyenIdx < reconIdx, "tuisyen should sit between kadkerja and myinvois-recon");
+
+  const page = await render("/projects/tuisyen");
+  assert.equal(page.status, 200);
+  const html = await page.text();
+  assert.match(html, /https:\/\/github\.com\/guangyou0716\/tuisyen/);
+  assert.match(html, /href="https:\/\/tuisyen-demo\.guangyou\.workers\.dev"/);
+  assert.match(html, /Browser demo/);
+  assert.match(html, /browser-only build/);
+  assert.match(html, /no server or database/);
   assert.doesNotMatch(html, /Engineering decisions (?:&amp;|&) evidence/);
 });
 
